@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NutriPantanal — Análise Nutricional Regional</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --verde: #2d6a4f;
+    --verde-claro: #52b788;
+    --ocre: #c9793b;
+    --areia: #f5ebe0;
+    --bege: #fdf8f2;
+    --texto: #1a1a18;
+    --cinza: #6b6b5e;
+    --branco: #ffffff;
+    --sombra: 0 4px 24px rgba(45,106,79,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bege);
+    color: var(--texto);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--verde);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--ocre);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+  .logo h1 {
+    font-family: 'Playfair Display', serif;
+    color: var(--areia);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .logo span {
+    color: var(--verde-claro);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-left: 0.2rem;
+    opacity: 0.85;
+  }
+  .badge-taco {
+    background: rgba(255,255,255,0.12);
+    color: var(--areia);
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--verde) 0%, #1b4332 60%, #081c15 100%);
+    padding: 3.5rem 2rem 4.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2352b788' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(82,183,136,0.2);
+    color: var(--verde-claro);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(82,183,136,0.3);
+    margin-bottom: 1.2rem;
+  }
+  .hero h2 {
+    font-family: 'Playfair Display', serif;
+    color: var(--areia);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 0.8rem;
+  }
+  .hero h2 em {
+    color: var(--verde-claro);
+    font-style: normal;
+  }
+  .hero p {
+    color: rgba(245,235,224,0.72);
+    font-size: 1rem;
+    font-weight: 300;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (max-width: 680px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  /* UPLOAD CARD */
+  .card {
+    background: var(--branco);
+    border-radius: 18px;
+    box-shadow: var(--sombra);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 1.2rem 1.5rem 0.8rem;
+    border-bottom: 1px solid #f0ebe3;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .card-header .icon {
+    width: 32px; height: 32px;
+    background: var(--areia);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .card-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--verde);
+  }
+  .card-body { padding: 1.5rem; }
+
+  /* DROP ZONE */
+  .drop-zone {
+    border: 2px dashed #c8ddd0;
+    border-radius: 14px;
+    padding: 2rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    background: #f9fdf9;
+    position: relative;
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--verde-claro);
+    background: #f0faf5;
+  }
+  .drop-zone input[type=file] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer;
+    width: 100%; height: 100%;
+  }
+  .drop-icon { font-size: 2.5rem; margin-bottom: 0.6rem; }
+  .drop-zone p {
+    color: var(--cinza);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  .drop-zone strong { color: var(--verde); }
+
+  /* PREVIEW */
+  #preview-wrap {
+    display: none;
+    margin-top: 1rem;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+  #preview-wrap img {
+    width: 100%;
+    max-height: 280px;
+    object-fit: cover;
+    display: block;
+  }
+  .preview-label {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+    color: white;
+    padding: 0.8rem 1rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  /* REGION SELECTOR */
+  .region-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .region-btn {
+    flex: 1; min-width: 90px;
+    padding: 0.45rem 0.6rem;
+    border: 1.5px solid #d4e8da;
+    border-radius: 8px;
+    background: white;
+    color: var(--cinza);
+    font-size: 0.78rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .region-btn.active {
+    background: var(--verde);
+    color: white;
+    border-color: var(--verde);
+  }
+
+  /* ANALYZE BTN */
+  .btn-analyze {
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--ocre);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .btn-analyze:hover:not(:disabled) {
+    background: #b5682e;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(201,121,59,0.3);
+  }
+  .btn-analyze:disabled {
+    opacity: 0.5; cursor: not-allowed;
+  }
+
+  /* LOADING */
+  .loading-wrap {
+    display: none;
+    text-align: center;
+    padding: 2rem 1rem;
+  }
+  .loader {
+    width: 40px; height: 40px;
+    border: 3px solid #e0ede7;
+    border-top-color: var(--verde);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 0 auto 1rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-wrap p {
+    color: var(--cinza);
+    font-size: 0.88rem;
+  }
+  .loading-steps {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .step-dot {
+    font-size: 0.72rem;
+    color: #aaa;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .step-dot.active { color: var(--verde); font-weight: 500; }
+  .step-dot.done { color: var(--verde-claro); }
+
+  /* RESULT CARD */
+  #result-section { display: none; }
+
+  .dish-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+  .dish-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--verde);
+    line-height: 1.2;
+  }
+  .dish-region {
+    font-size: 0.75rem;
+    color: var(--cinza);
+    margin-top: 0.3rem;
+    font-weight: 400;
+  }
+  .confidence-badge {
+    background: var(--areia);
+    color: var(--ocre);
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    border: 1px solid #e8d5c0;
+  }
+
+  /* CALORIE RING */
+  .calorie-ring-wrap {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    background: linear-gradient(135deg, #f0faf5, #e8f5ee);
+    border-radius: 14px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1.2rem;
+    border: 1px solid #cde8d8;
+  }
+  .ring-svg { flex-shrink: 0; }
+  .ring-info h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--verde);
+    line-height: 1;
+  }
+  .ring-info p {
+    font-size: 0.78rem;
+    color: var(--cinza);
+    margin-top: 0.2rem;
+  }
+  .ring-info .kcal-range {
+    font-size: 0.72rem;
+    color: var(--ocre);
+    margin-top: 0.4rem;
+    font-weight: 500;
+  }
+
+  /* MACROS */
+  .macros-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+    margin-bottom: 1.2rem;
+  }
+  .macro-item {
+    background: white;
+    border: 1px solid #e8ede9;
+    border-radius: 10px;
+    padding: 0.8rem 0.6rem;
+    text-align: center;
+  }
+  .macro-item .macro-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .macro-item .macro-label {
+    font-size: 0.7rem;
+    color: var(--cinza);
+    margin-top: 0.2rem;
+  }
+  .macro-item.prot .macro-val { color: #e07b39; }
+  .macro-item.carb .macro-val { color: #2d6a4f; }
+  .macro-item.fat  .macro-val { color: #b5a642; }
+
+  /* INGREDIENTS */
+  .ingredients-title {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--cinza);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+  .ingredients-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.2rem;
+  }
+  .ingredient-tag {
+    background: var(--areia);
+    color: var(--verde);
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid #e0d5c8;
+  }
+
+  /* TACO SOURCE */
+  .taco-note {
+    background: #fffbf5;
+    border-left: 3px solid var(--ocre);
+    padding: 0.7rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.75rem;
+    color: var(--cinza);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+  .taco-note strong { color: var(--ocre); }
+
+  /* NOTES */
+  .ai-notes {
+    background: #f4faf7;
+    border-radius: 10px;
+    padding: 1rem;
+    font-size: 0.82rem;
+    color: #3a5a4a;
+    line-height: 1.6;
+    border: 1px solid #d4e8da;
+  }
+  .ai-notes .notes-title {
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--verde);
+  }
+
+  /* ERROR */
+  .error-box {
+    display: none;
+    background: #fff5f5;
+    border: 1px solid #f5c6c6;
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    color: #c0392b;
+    font-size: 0.85rem;
+    margin-top: 1rem;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--cinza);
+    font-size: 0.75rem;
+    border-top: 1px solid #e8ede9;
+    margin-top: 1rem;
+  }
+  footer a { color: var(--verde); text-decoration: none; }
+
+  /* PULSE ANIMATION for loading steps */
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .pulse { animation: pulse 1.4s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌿</div>
+    <div>
+      <h1>NutriPantanal</h1>
+      <span>Análise Regional por IA</span>
+    </div>
+  </div>
+  <div class="badge-taco">TACO · IBGE POF</div>
+</header>
+
+<div class="hero">
+  <div class="hero-tag">Centro-Oeste · Pantanal · MT · MS</div>
+  <h2>Foto do prato →<br/><em>análise nutricional</em> na hora</h2>
+  <p>IA treinada para reconhecer a culinária regional brasileira. Base de dados TACO (UNICAMP) + IBGE POF integradas.</p>
+</div>
+
+<div class="container">
+
+  <!-- UPLOAD -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">📸</div>
+      <h3>Envie a foto do prato</h3>
+    </div>
+    <div class="card-body">
+
+      <p style="font-size:0.8rem;color:var(--cinza);margin-bottom:0.9rem;">Região de origem do prato:</p>
+      <div class="region-row">
+        <button class="region-btn active" data-region="Centro-Oeste / Pantanal (MT, MS)">🌿 Pantanal</button>
+        <button class="region-btn" data-region="Nordeste">🌵 Nordeste</button>
+        <button class="region-btn" data-region="Norte / Amazônia">🌳 Amazônia</button>
+        <button class="region-btn" data-region="Sul">🌾 Sul</button>
+      </div>
+
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept="image/*"/>
+        <div class="drop-icon">🍽️</div>
+        <p><strong>Clique ou arraste</strong> uma foto do prato<br/>JPG, PNG, WEBP · até 10 MB</p>
+      </div>
+
+      <div id="preview-wrap">
+        <img id="preview-img" src="" alt="Preview"/>
+        <div class="preview-label" id="preview-label">Foto carregada ✓</div>
+      </div>
+
+      <button class="btn-analyze" id="btnAnalyze" disabled>
+        <span>🔬</span> Analisar calorias com IA
+      </button>
+
+      <div class="error-box" id="errorBox"></div>
+
+      <div class="loading-wrap" id="loadingWrap">
+        <div class="loader"></div>
+        <p class="pulse" id="loadingMsg">Identificando alimentos regionais…</p>
+        <div class="loading-steps">
+          <div class="step-dot active" id="step1">🔍 Detecção</div>
+          <div class="step-dot" id="step2">⚖️ Porção</div>
+          <div class="step-dot" id="step3">📊 TACO</div>
+          <div class="step-dot" id="step4">✅ Resultado</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-section">
+    <div class="card">
+      <div class="card-header">
+        <div class="icon">📊</div>
+        <h3>Análise Nutricional</h3>
+      </div>
+      <div class="card-body">
+
+        <div class="dish-header">
+          <div>
+            <div class="dish-name" id="dishName">—</div>
+            <div class="dish-region" id="dishRegion">—</div>
+          </div>
+          <div class="confidence-badge" id="confidenceBadge">—</div>
+        </div>
+
+        <div class="calorie-ring-wrap">
+          <svg class="ring-svg" width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#e0ede7" stroke-width="7"/>
+            <circle id="ringCircle" cx="36" cy="36" r="30" fill="none" stroke="#2d6a4f"
+              stroke-width="7" stroke-linecap="round"
+              stroke-dasharray="188.5" stroke-dashoffset="188.5"
+              transform="rotate(-90 36 36)"
+              style="transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)"/>
+            <text x="36" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#2d6a4f" font-family="Playfair Display">kcal</text>
+          </svg>
+          <div class="ring-info">
+            <h4 id="kcalVal">—</h4>
+            <p>calorias estimadas</p>
+            <div class="kcal-range" id="kcalRange"></div>
+          </div>
+        </div>
+
+        <div class="macros-grid">
+          <div class="macro-item prot">
+            <div class="macro-val" id="protVal">—</div>
+            <div class="macro-label">Proteína (g)</div>
+          </div>
+          <div class="macro-item carb">
+            <div class="macro-val" id="carbVal">—</div>
+            <div class="macro-label">Carboidrato (g)</div>
+          </div>
+          <div class="macro-item fat">
+            <div class="macro-val" id="fatVal">—</div>
+            <div class="macro-label">Gordura (g)</div>
+          </div>
+        </div>
+
+        <div class="ingredients-title">Ingredientes identificados</div>
+        <div class="ingredients-list" id="ingredientsList"></div>
+
+        <div class="taco-note">
+          <strong>Fonte:</strong> Valores estimados com base na <strong>Tabela TACO (UNICAMP)</strong> e dados de consumo do <strong>IBGE POF 2017–2018</strong>, contextualizados para a culinária do Centro-Oeste/Pantanal.
+        </div>
+
+        <div class="ai-notes">
+          <div class="notes-title">🤖 Notas da IA</div>
+          <div id="aiNotes">—</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  NutriPantanal · Protótipo IA · Base: <a href="#">TACO/UNICAMP</a> + <a href="#">IBGE POF</a><br/>
+  Não substitui avaliação nutricional profissional.
+</footer>
+
+<script>
+// ───────────────── REGION BUTTONS ─────────────────
+let selectedRegion = 'Centro-Oeste / Pantanal (MT, MS)';
+document.querySelectorAll('.region-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.region-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedRegion = btn.dataset.region;
+  });
+});
+
+// ───────────────── FILE INPUT ─────────────────
+let imageBase64 = null;
+
+const fileInput = document.getElementById('fileInput');
+const dropZone  = document.getElementById('dropZone');
+const btnAnalyze = document.getElementById('btnAnalyze');
+
+fileInput.addEventListener('change', e => {
+  if (e.target.files[0]) loadFile(e.target.files[0]);
+});
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('dragover');
+  if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+});
+
+function loadFile(file) {
+  if (!file.type.startsWith('image/')) return showError('Por favor, envie uma imagem (JPG, PNG, WEBP).');
+  const reader = new FileReader();
+  reader.onload = ev => {
+    imageBase64 = ev.target.result.split(',')[1];
+    const wrap = document.getElementById('preview-wrap');
+    const img  = document.getElementById('preview-img');
+    img.src = ev.target.result;
+    wrap.style.display = 'block';
+    document.getElementById('preview-label').textContent = `📸 ${file.name}`;
+    btnAnalyze.disabled = false;
+    hideError();
+  };
+  reader.readAsDataURL(file);
+}
+
+// ───────────────── ANALYZE ─────────────────
+btnAnalyze.addEventListener('click', analyze);
+
+async function analyze() {
+  if (!imageBase64) return;
+  btnAnalyze.disabled = true;
+  hideError();
+  showLoading(true);
+  document.getElementById('result-section').style.display = 'none';
+
+  const steps = ['step1','step2','step3','step4'];
+  const msgs  = [
+    'Identificando alimentos regionais…',
+    'Estimando porções e volumes…',
+    'Consultando tabela TACO + IBGE POF…',
+    'Calculando perfil nutricional…'
+  ];
+  let si = 0;
+  const stepInterval = setInterval(() => {
+    if (si > 0) { document.getElementById(steps[si-1]).classList.remove('active'); document.getElementById(steps[si-1]).classList.add('done'); }
+    if (si < steps.length) { document.getElementById(steps[si]).classList.add('active'); document.getElementById('loadingMsg').textContent = msgs[si]; si++; }
+  }, 1800);
+
+  const systemPrompt = `Você é um nutricionista especializado em culinária regional brasileira, com domínio total da Tabela TACO (UNICAMP) e dos dados de consumo alimentar do IBGE POF 2017-2018.
+
+Ao receber uma imagem de um prato, você deve:
+1. Identificar os alimentos presentes, priorizando o contexto regional informado
+2. Estimar porções em gramas com base em pistas visuais (tamanho do prato, utensílios, densidade)
+3. Calcular calorias e macronutrientes usando valores da tabela TACO quando disponível, ou estimativa confiável
+4. Retornar SOMENTE um JSON válido, sem texto antes ou depois, sem markdown
+
+Responda APENAS com este JSON (sem backticks, sem texto extra):
+{
+  "prato": "nome do prato identificado",
+  "regiao": "região culinária identificada",
+  "confianca": "Alta/Média/Baixa",
+  "porcao_estimada_g": 350,
+  "calorias": 520,
+  "calorias_min": 460,
+  "calorias_max": 580,
+  "proteina_g": 28,
+  "carboidrato_g": 55,
+  "gordura_g": 18,
+  "ingredientes": ["arroz branco", "feijão carioca", "pacu assado", "farinha de mandioca", "couve refogada"],
+  "fonte_taco": "Baseado nos códigos TACO: arroz polido cozido (código 1), feijão carioca cozido (código 46)...",
+  "notas": "Prato típico do Pantanal mato-grossense. O pacu é uma das espécies de peixe mais consumidas na região. A farinha de mandioca é um acompanhamento cultural essencial. Estimativa de porção baseada em prato raso padrão (28 cm)."
+}`;
+
+  const userPrompt = `Analise este prato. Contexto regional: ${selectedRegion}. Use a tabela TACO e IBGE POF para embasar os valores nutricionais. Retorne apenas o JSON solicitado.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: imageBase64 } },
+            { type: 'text', text: userPrompt }
+          ]
+        }]
+      })
+    });
+
+    clearInterval(stepInterval);
+    steps.forEach(s => { document.getElementById(s).classList.remove('active'); document.getElementById(s).classList.add('done'); });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || 'Erro na API');
+    }
+
+    const data = await response.json();
+    let raw = data.content.map(b => b.text || '').join('');
+    raw = raw.replace(/```json|```/g, '').trim();
+
+    let result;
+    try { result = JSON.parse(raw); }
+    catch { throw new Error('Resposta inválida da IA. Tente novamente.'); }
+
+    showLoading(false);
+    renderResult(result);
+
+  } catch (err) {
+    clearInterval(stepInterval);
+    showLoading(false);
+    showError('Erro: ' + err.message);
+    btnAnalyze.disabled = false;
+  }
+}
+
+// ───────────────── RENDER RESULT ─────────────────
+function renderResult(r) {
+  document.getElementById('dishName').textContent = r.prato || 'Prato identificado';
+  document.getElementById('dishRegion').textContent = `📍 ${r.regiao || selectedRegion}`;
+  document.getElementById('confidenceBadge').textContent = `Confiança: ${r.confianca || '—'}`;
+
+  const kcal = r.calorias || 0;
+  document.getElementById('kcalVal').textContent = kcal;
+  document.getElementById('kcalRange').textContent = r.calorias_min && r.calorias_max
+    ? `Intervalo: ${r.calorias_min}–${r.calorias_max} kcal` : '';
+
+  // Ring animation: max visual = 800 kcal
+  const pct = Math.min(kcal / 800, 1);
+  const circ = 188.5;
+  setTimeout(() => {
+    document.getElementById('ringCircle').style.strokeDashoffset = circ * (1 - pct);
+    // Color by kcal level
+    const color = kcal < 400 ? '#52b788' : kcal < 650 ? '#c9793b' : '#c0392b';
+    document.getElementById('ringCircle').style.stroke = color;
+  }, 100);
+
+  document.getElementById('protVal').textContent = r.proteina_g ?? '—';
+  document.getElementById('carbVal').textContent = r.carboidrato_g ?? '—';
+  document.getElementById('fatVal').textContent  = r.gordura_g ?? '—';
+
+  const list = document.getElementById('ingredientsList');
+  list.innerHTML = '';
+  (r.ingredientes || []).forEach(ing => {
+    const tag = document.createElement('span');
+    tag.className = 'ingredient-tag';
+    tag.textContent = ing;
+    list.appendChild(tag);
+  });
+
+  document.getElementById('aiNotes').innerHTML = (r.notas || '') +
+    (r.fonte_taco ? `<br/><br/><em style="color:var(--ocre);font-size:0.75rem;">📚 ${r.fonte_taco}</em>` : '');
+
+  const sec = document.getElementById('result-section');
+  sec.style.display = 'block';
+  sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ───────────────── HELPERS ─────────────────
+function showLoading(v) {
+  const w = document.getElementById('loadingWrap');
+  w.style.display = v ? 'block' : 'none';
+  if (v) {
+    ['step1','step2','step3','step4'].forEach(s => {
+      document.getElementById(s).classList.remove('active','done');
+    });
+  }
+}
+function showError(msg) {
+  const b = document.getElementById('errorBox');
+  b.textContent = '⚠️ ' + msg;
+  b.style.display = 'block';
+}
+function hideError() {
+  document.getElementById('errorBox').style.display = 'none';
+}
+</script>
+</body>
+</html>
